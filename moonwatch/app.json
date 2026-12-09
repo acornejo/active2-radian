@@ -1,0 +1,81 @@
+{
+  "configVersion": "v3",
+  "app": {
+    "appId": 1090001,
+    "appName": "Moonwatch",
+    "appType": "watchface",
+    "version": {
+      "code": 2,
+      "name": "1.1.0"
+    },
+    "icon": "icon.png",
+    "vender": "radian",
+    "cover": [
+      "preview.png"
+    ],
+    "description": "Moonwatch - a RADIAN homage watch face for Amazfit Active 2"
+  },
+  "permissions": [],
+  "runtime": {
+    "apiVersion": {
+      "compatible": "1.0.0",
+      "target": "1.0.1",
+      "minVersion": "1.0.0"
+    }
+  },
+  "targets": {
+    "active-2": {
+      "module": {
+        "watchface": {
+          "path": "watchface/active-2/index",
+          "main": 1,
+          "editable": 1,
+          "lockscreen": 1,
+          "photoscreen": 0
+        }
+      },
+      "platforms": [
+        {
+          "name": "active-2",
+          "deviceSource": 8913152
+        },
+        {
+          "name": "active-2",
+          "deviceSource": 8913153
+        },
+        {
+          "name": "active-2",
+          "deviceSource": 8913155
+        },
+        {
+          "name": "active-2",
+          "deviceSource": 8913159
+        },
+        {
+          "name": "active-2",
+          "deviceSource": 10092800
+        },
+        {
+          "name": "active-2",
+          "deviceSource": 10092801
+        },
+        {
+          "name": "active-2",
+          "deviceSource": 10092803
+        },
+        {
+          "name": "active-2",
+          "deviceSource": 10092807
+        }
+      ],
+      "designWidth": 466
+    }
+  },
+  "i18n": {
+    "en-US": {
+      "appName": "Moonwatch"
+    }
+  },
+  "defaultLanguage": "en-US",
+  "debug": false
+}
