@@ -8,50 +8,79 @@ C = S / 2        # centre (233)
 WHITE = '#F4F3EE'   # printed white
 
 # ---------------------------------------------------------------- colour themes
+# Toned for an emissive screen: nothing large is pure white. Print ~85%, modern ivory lume,
+# darker steel with a thin bright edge facing the light; pure-ish white only in narrow highlights.
 _DARK = dict(
-    ink='#F4F3EE', ink1='#DEDEDA', ink2='#8C8C8C',
-    frame=['#FFFFFF', '#D5D7D9', '#8E9195', '#BFC2C5'], lumeg=['#FCFAF3', '#D3CFC2'], lume='#EFEDE3',
-    paint=['#FCFAF3', '#D3CFC2'],
-    dotframe=['#FFFFFF', '#83868A'], doglume=['#FFFEF9', '#CFCBBE'],
-    facetL=['#FFFFFF', '#CDD0D3'], facetR=['#9DA0A4', '#6F7276'], logo=['#FFFFFF', '#ABAEB2'],
-    side='#3A3C3F', paint_side='#6E6C66', shadow_op=1.0,
-    hand_frame='#8A8D91', hand_facet='#5C5F63', sec='#ECECE8', sec_facet='#A7A9AC', pin_ring='#9A9C9E',
+    ink='#DAD8D0', ink1='#C9C7BF', ink2='#85847F',
+    # applied steel across its width: thin lit edge, mid steel, dark ridge side, reflected light
+    frame=[(0, '#E2E4E6'), (0.12, '#A4A7AC'), (0.47, '#878A8F'), (0.53, '#5A5D62'), (1, '#777B80')],
+    lumeg=['#E4E2D6', '#C6C3B5'], lume='#DCDACC',
+    paint=['#E2E0D4', '#C9C6B9'],
+    dotframe=['#D6D8DA', '#5C5F64'], doglume=['#E6E4D9', '#C3C0B2'],
+    facetL=['#D2D4D7', '#A3A6AA'], facetR=['#777A7F', '#51545A'], logo=['#F2F3F4', '#C3C6CA', '#8B8E93', '#B4B7BB'],
+    side='#34363A', paint_side='#5E5D57', shadow_op=1.0,
+    rim=['#DADCDF', '#A3A6AB', '#6E7176'],
+    hand_frame='#6E7176', hand_frame_lit='#A9ACB1', hand_facet='#4C4F54', hairline='#2A2C30', sec='#D2D0C8', sec_facet='#8F9196', pin_ring='#86888C',
     hand_outline='#0A0A0A',
-    date_ap=['#000000', '#090909', '#1C1C1C'], date_lip=0.9, date_ink='#F4F3EE',
+    date_frame=['#D6D8DA', '#A6A9AD', '#5D6065'],
+    date_ap=['#000000', '#090909', '#1C1C1C'], date_lip=0.9, date_ink='#DAD8D0', week_ink='#A9B3BF',
+    tint=None,
 )
 THEMES = {
     'black': dict(_DARK, name='Black', bg=['#1F1F1F', '#121212', '#050505', '#000000'],
-                  step='#2E2E2E', sub_fill='#0B0B0B', sub_rings='#191919', sub_edge='#9A9A9A', sub_inner='#333333',
+                  step='#2E2E2E', sub_fill='#0B0B0B', sub_rings='#191919', sub_edge='#9A9A9A', sub_inner='#333333', date_ap=['#151515', '#202020', '#2B2B2B'],
                   chapter='#8E8E8E', chapter_dot='#9C9C9C'),
-    'blue': dict(_DARK, name='Blue', bg=['#2D5596', '#1D3D74', '#0D2147', '#050E21'],
-                 step='#0A1A38', sub_fill='#13305E', sub_rings='#1E3D70', sub_edge='#A9B4C6', sub_inner='#3E5F96',
+    'blue': dict(_DARK, name='Blue', tint='#4A78C4', bg=['#2D5596', '#1D3D74', '#0D2147', '#050E21'],
+                 step='#0A1A38', sub_fill='#0E274E', sub_rings='#173464', sub_edge='#A9B4C6', sub_inner='#3E5F96', date_ap=['#132C55', '#1B3A6D', '#244882'],
                  chapter='#9FB0CC', chapter_dot='#A9B4C6'),
-    'green': dict(_DARK, name='Green', bg=['#2E5E42', '#1E4632', '#0D2719', '#04100A'],
-                  step='#08190F', sub_fill='#143A22', sub_rings='#1F4C30', sub_edge='#AFC2B4', sub_inner='#3E6E4E',
+    'green': dict(_DARK, name='Green', tint='#4C8C62', bg=['#2E5E42', '#1E4632', '#0D2719', '#04100A'],
+                  step='#08190F', sub_fill='#0F2F1B', sub_rings='#183F27', sub_edge='#AFC2B4', sub_inner='#3E6E4E', date_ap=['#12301F', '#1A4029', '#224E33'],
                   chapter='#A3BCA9', chapter_dot='#AFC2B4'),
     'white': dict(
         name='White', bg=['#FCFBF8', '#F2F1EC', '#DEDDD7', '#C6C5BE'],
-        ink='#151515', ink1='#1E1E1E', ink2='#6A6A6A',
-        frame=['#73767A', '#36383B', '#0E0F10', '#45484B'], lumeg=['#FFFFFF', '#E6E3DA'], lume='#F4F2EA',
-        paint=['#2C2C2C', '#050505'],
-        dotframe=['#686B6F', '#0F1011'], doglume=['#FFFFFF', '#E2DFD5'],
-        facetL=['#D3D6D9', '#999CA0'], facetR=['#5C5F63', '#2F3134'], logo=['#45484B', '#0A0A0A'],
+        ink='#2B2B2B', ink1='#333333', ink2='#6E6E6E',
+        # silver steel, a touch darker than on the dark dials so it still separates from the white dial
+        frame=[(0, '#D2D4D7'), (0.12, '#9C9FA4'), (0.47, '#7F8287'), (0.53, '#56595E'), (1, '#72767B')],
+        lumeg=['#F2F0E6', '#DCD9CC'], lume='#E8E6DA',
+        paint=['#3A3A3A', '#222222'],
+        dotframe=['#CDCFD2', '#55585D'], doglume=['#F2F0E6', '#D9D6C9'],
+        facetL=['#D3D6D9', '#999CA0'], facetR=['#5C5F63', '#2F3134'], logo=['#E4E6E8', '#A9ACB1', '#6E7176', '#9A9DA2'],
         side='#1A1B1C', paint_side='#8E8C86', shadow_op=0.45,
-        step='#BDBCB6', sub_fill='#ECEBE6', sub_rings='#E0DFD9', sub_edge='#2A2A2A', sub_inner='#B5B4AE',
+        step='#BDBCB6', sub_fill='#DFDED8', sub_rings='#D3D2CC', sub_edge='#2A2A2A', sub_inner='#B5B4AE',
         chapter='#4A4A4A', chapter_dot='#555555',
-        hand_frame='#202226', hand_facet='#000000', sec='#1C1C1C', sec_facet='#4A4A4A', pin_ring='#5A5A5A',
+        rim=['#C8CACD', '#8E9196', '#5A5D62'],
+        hand_frame='#5E6166', hand_frame_lit='#9B9EA3', hand_facet='#44474C', hairline='#26282B', sec='#2A2A2A', sec_facet='#4A4A4A', pin_ring='#5A5A5A',
         hand_outline='#0A0A0A',
-        date_ap=['#CFCEC8', '#F0EFEA', '#FFFFFF'], date_lip=0.3, date_ink='#111111',
+        date_frame=['#D6D8DA', '#A6A9AD', '#5D6065'],
+        date_ap=['#CFCEC8', '#EAE8E2', '#F4F2EC'], date_lip=0.3, date_ink='#262626', week_ink='#56606D', tint=None,
     ),
 }
 THEME_ORDER = ['black', 'blue', 'green', 'white']
 T = dict(THEMES['black'])
 
 
+def _mix(c, t, k):
+    a = [int(c[i:i + 2], 16) for i in (1, 3, 5)]
+    b = [int(t[i:i + 2], 16) for i in (1, 3, 5)]
+    return '#%02X%02X%02X' % tuple(round(x * (1 - k) + y * k) for x, y in zip(a, b))
+
+
+BRAND_INK = {'black': '#DCDACC', 'blue': '#141414', 'green': '#141414', 'white': '#141414'}   # RADIAN name paint
+
+
 def set_theme(name):
     T.clear()
     T.update(THEMES[name])
     T['id'] = name
+    T['brand_ink'] = BRAND_INK[name]
+    tint = T.get('tint')
+    if tint:   # polished steel picks up the colour of the dial around it
+        k = 0.16
+        T['frame'] = [(o, _mix(c, tint, k)) for o, c in T['frame']]
+        for key in ('dotframe', 'facetL', 'facetR', 'logo', 'date_frame', 'rim'):
+            T[key] = [_mix(c, tint, k) for c in T[key]]
+        for key in ('hand_frame', 'hand_frame_lit', 'hand_facet'):
+            T[key] = _mix(T[key], tint, k)
 LUME = '#EFEDE3'    # lume fill (very slightly warm)
 FRAME = '#BFC1C3'   # polished white-metal frame on applied parts / hands
 GREY = '#8C8C8C'    # minor printing
@@ -102,6 +131,12 @@ def glyph_path(txt, fam, weight, size, cx, cy, spacing=0, plain_one=False, yscal
     from fontTools.pens.transformPen import TransformPen
     from fontTools.pens.boundsPen import BoundsPen
     ft = TTFont(os.path.expanduser(f'~/.fonts/{_FONT_FILES[fam]}-{weight}.ttf'))
+    try:   # variable-font instances keep overlapping contours; merge them so outlines don't show seams
+        from fontTools.ttLib.removeOverlaps import removeOverlaps
+        names_needed = [ft.getBestCmap()[ord(c)] for c in txt if ord(c) in ft.getBestCmap()]
+        removeOverlaps(ft, glyphNames=names_needed)
+    except Exception:
+        pass
     gs, cmap = ft.getGlyphSet(), ft.getBestCmap()
     sc = size / ft['head'].unitsPerEm
     cap = getattr(ft['OS/2'], 'sCapHeight', 0) or 0.7 * ft['head'].unitsPerEm
@@ -310,8 +345,8 @@ def date_defs():
     a = T['date_ap']
     return (
         '<defs>'
-        '<linearGradient id="dwF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FAFAFA"/>'
-        '<stop offset="0.45" stop-color="#C9CBCE"/><stop offset="1" stop-color="#6E7175"/></linearGradient>'
+        f'<linearGradient id="dwF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{T["date_frame"][0]}"/>'
+        f'<stop offset="0.45" stop-color="{T["date_frame"][1]}"/><stop offset="1" stop-color="{T["date_frame"][2]}"/></linearGradient>'
         '<linearGradient id="dwB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5E6165"/>'
         '<stop offset="1" stop-color="#E9EAEB"/></linearGradient>'
         f'<linearGradient id="dwW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{a[0]}"/>'
@@ -321,7 +356,7 @@ def date_defs():
         '</defs>')
 
 
-def date_window(cx, cy):
+def date_window(cx, cy, div=None):
     """Raised polished frame (lit from above) around a recessed black aperture."""
     x, y = cx - DATE_W / 2, cy - DATE_H / 2
     w, h = DATE_W, DATE_H
@@ -331,14 +366,47 @@ def date_window(cx, cy):
             f'<rect x="{f(x + 2.4)}" y="{f(y + 2.4)}" width="{f(w - 4.8)}" height="{f(h - 4.8)}" rx="1.8" fill="url(#dwB)"/>'
             # the aperture itself, shadowed under the top lip
             f'<rect x="{f(x + 3.6)}" y="{f(y + 3.6)}" width="{f(w - 7.2)}" height="{f(h - 7.2)}" rx="1.2" fill="url(#dwW)"/>'
-            f'<rect x="{f(x + 3.6)}" y="{f(y + 3.6)}" width="{f(w - 7.2)}" height="2.2" fill="#000" fill-opacity="{T['date_lip']}"/>')
+            # the dial plate casts a soft shadow onto the discs below it (light from the top left)
+            f'<linearGradient id="dpT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="{T["date_lip"]}"/>'
+            '<stop offset="0.35" stop-color="#000" stop-opacity="' + f(T['date_lip'] * 0.45) + '"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>'
+            f'<linearGradient id="dpL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity="{f(T["date_lip"] * 0.6)}"/>'
+            '<stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>'
+            f'<rect x="{f(x + 3.6)}" y="{f(y + 3.6)}" width="{f(w - 7.2)}" height="8" fill="url(#dpT)"/>'
+            f'<rect x="{f(x + 3.6)}" y="{f(y + 3.6)}" width="5" height="{f(h - 7.2)}" fill="url(#dpL)"/>'
+            + (_wheels(x, y, w, h, div) if div else ''))
 
 
-def save_date_frame(out, cx, cy):
+def _wheels(x, y, w, h, arc):
+    """Day-date seen through ONE window: the inner day disc and the outer date ring are both
+    concentric with the dial. Their join is an arc about the dial centre; the date ring lies on top,
+    so its inner edge catches a little light and drops a soft shadow onto the day disc."""
+    cx, cy, r = arc
+    ax, ay, aw, ah = x + 3.6, y + 3.6, w - 7.2, h - 7.2
+    dark = T.get('name') != 'White'
+    o = ('<defs><clipPath id="apC"><rect x="%s" y="%s" width="%s" height="%s" rx="1.2"/></clipPath>'
+         '<radialGradient id="dsS" gradientUnits="userSpaceOnUse" cx="%s" cy="%s" r="%s">'
+         '<stop offset="%s" stop-color="#000" stop-opacity="0"/>'
+         '<stop offset="1" stop-color="#000" stop-opacity="%s"/></radialGradient></defs>'
+         % (f(ax), f(ay), f(aw), f(ah), f(cx), f(cy), f(r), f((r - 6) / r), 0.55 if dark else 0.28))
+    o += '<g clip-path="url(#apC)">'
+    # day disc a touch deeper than the date ring
+    o += f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(r)}" fill="#000" fill-opacity="{0.25 if dark else 0.07}"/>'
+    # shadow of the date ring falling inward onto the day disc
+    o += f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(r)}" fill="url(#dsS)"/>'
+    # the date ring's cut edge
+    o += f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(r + 0.45)}" fill="none" stroke="#000" stroke-opacity="0.7" stroke-width="0.9"/>'
+    o += f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(r + 1.3)}" fill="none" stroke="#fff" stroke-opacity="{0.16 if dark else 0.6}" stroke-width="0.9"/>'
+    return o + '</g>'
+
+
+def save_date_frame(out, cx, cy, div=None):
+    """div: (dial_cx, dial_cy, r) in screen px for a day-date disc join, or None."""
     pad = 6
     w, h = DATE_W + pad * 2, DATE_H + pad * 2
-    render(svg_doc(w, h, date_window(w / 2, h / 2)), out, w, h)
-    return {'x': int(round(cx - w / 2)), 'y': int(round(cy - h / 2))}
+    x0, y0 = int(round(cx - w / 2)), int(round(cy - h / 2))
+    arc = (div[0] - x0, div[1] - y0, div[2]) if div else None
+    render(svg_doc(w, h, date_window(w / 2, h / 2, arc)), out, w, h)
+    return {'x': x0, 'y': y0}
 
 
 def save_date_days(outdir, col=None):
@@ -540,7 +608,9 @@ def pi_logo(cx, cy, scale=1.0, col=LOGO_COL):
          'C-10,5.6 -8.6,-0.4 -8.6,-9.4 Z '
          'M4.4,-10.6 L9.2,-10.9 L9.2,6.4 C9.2,9.4 11.2,10.2 14.4,8.6 C15.1,9.4 15,10.4 14.4,11 '
          'C10.4,14.2 4.4,13.6 4.4,7.2 Z')
-    return (f'<path transform="translate({f(cx)} {f(cy)}) scale({scale})" d="{d}" fill="{col}"/>')
+    # bold: the outline is stroked in the same silver, thickening every stroke of the glyph
+    return (f'<path transform="translate({f(cx)} {f(cy)}) scale({scale})" d="{d}" fill="{col}" stroke="{col}" '
+            f'stroke-width="1.7" stroke-linejoin="round"/>')
 
 
 
@@ -582,11 +652,14 @@ def dial_defs():
         f'<stop offset="0" stop-color="{bg[0]}"/><stop offset="0.55" stop-color="{bg[1]}"/>'
         f'<stop offset="0.88" stop-color="{bg[2]}"/><stop offset="1" stop-color="{bg[3]}"/></radialGradient>'
         '<linearGradient id="gFrame" x1="0" y1="0" x2="1" y2="0">'
-        f'<stop offset="0" stop-color="{fr[0]}"/><stop offset="0.47" stop-color="{fr[1]}"/>'
-        f'<stop offset="0.53" stop-color="{fr[2]}"/><stop offset="1" stop-color="{fr[3]}"/></linearGradient>'
+        + ''.join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in fr) + '</linearGradient>'
+        + f'<linearGradient id="gRim" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="{T["rim"][0]}"/>'
+          f'<stop offset="0.5" stop-color="{T["rim"][1]}"/><stop offset="1" stop-color="{T["rim"][2]}"/></linearGradient>'
         + g2('gLume', *T['lumeg'], v=True) + g2('gPaint', *T['paint'], v=True)
         + r2('gDotFrame', *T['dotframe']) + r2('gDotLume', *T['doglume'])
-        + g2('gFacetL', *T['facetL']) + g2('gFacetR', *T['facetR']) + g2('gLogo', *T['logo'], v=True)
+        + g2('gFacetL', *T['facetL']) + g2('gFacetR', *T['facetR']) + ('<linearGradient id="gLogo" x1="0" y1="0" x2="0.25" y2="1">'
+           f'<stop offset="0" stop-color="{T["logo"][0]}"/><stop offset="0.42" stop-color="{T["logo"][1]}"/>'
+           f'<stop offset="0.58" stop-color="{T["logo"][2]}"/><stop offset="1" stop-color="{T["logo"][3]}"/></linearGradient>')
         + _bevel('bevel', side_col=T['side'], shadow_op=0.95 * op)
         + _bevel('bevelLume', side=(0.8, 1.3), blur=0.9, scale=1.8, shadow=(1.6, 2.6), side_col=T['paint_side'],
                  spec=0.35, shadow_op=0.95 * op)

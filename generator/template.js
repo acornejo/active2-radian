@@ -11,10 +11,19 @@ const CFG = __CONFIG__
 
 const DATE_ON = hmUI.edit_type.DATE
 const DATE_OFF = 100001 // custom edit type: "No date"
+const DATE_WEEK = 100002 // custom edit type: weekday + day of month
 const COLOUR_BASE = 100010 // custom edit types 100010.. = colours in CFG.order
-const LOGO_ON = 100021 // custom edit types: show / hide the logo and brand name
+const TEX_BASE = 100030 // custom edit types: 100030 smooth, 100031.. textures in CFG.textures
+const LOGO_ON = 100021 // custom edit types: logo + name / mark only / name only / nothing
 const LOGO_OFF = 100022
-const COLOUR_TITLES = { black: 'Black', blue: 'Blue', green: 'Green', white: 'White' }
+const LOGO_MARK = 100023
+const LOGO_NAME = 100024
+const COLOUR_TITLES = {
+  black: { en: 'Black', sc: '黑色', tc: '黑色' },
+  blue: { en: 'Blue', sc: '蓝色', tc: '藍色' },
+  green: { en: 'Green', sc: '绿色', tc: '綠色' },
+  white: { en: 'White', sc: '白色', tc: '白色' }
+}
 
 function clamp(v, lo, hi) {
   return v < lo ? lo : v > hi ? hi : v
@@ -45,9 +54,9 @@ WatchFace({
       colourTypes.push({
         type: COLOUR_BASE + i,
         preview: 'edit/colour_' + name + '.png',
-        title_en: COLOUR_TITLES[name],
-        title_sc: COLOUR_TITLES[name],
-        title_tc: COLOUR_TITLES[name]
+        title_en: COLOUR_TITLES[name].en,
+        title_sc: COLOUR_TITLES[name].sc,
+        title_tc: COLOUR_TITLES[name].tc
       })
     }
     const colourGroup = hmUI.createWidget(hmUI.widget.WATCHFACE_EDIT_GROUP, {
@@ -78,9 +87,39 @@ WatchFace({
 
     editBackdrop.setProperty(hmUI.prop.MORE, { x: 0, y: 0, w: 466, h: 466, src: P + 'edit_bg.png' })
 
-    // ---- dial (always-on: same dial + 3 o'clock marker; no complications, no seconds)
+    // ---- dial (always-on shows no dial at all: black screen, hour + minute hands, black centre disc)
     hmUI.createWidget(hmUI.widget.IMG, { x: 0, y: 0, w: 466, h: 466, src: P + 'bg.png', show_level: NORMAL })
-    hmUI.createWidget(hmUI.widget.IMG, { x: 0, y: 0, w: 466, h: 466, src: PA + 'bg_aod.png', show_level: AOD })
+
+    // ---- dial texture (edit group 104): one light/shadow overlay shared by every colour
+    const XE = CFG.textureEdit
+    const texTypes = [{ type: TEX_BASE, preview: 'edit/texture_none.png', title_en: 'Smooth', title_sc: '光面', title_tc: '光面' }]
+    for (let i = 0; i < CFG.textures.length; i++) {
+      const t = CFG.textures[i]
+      texTypes.push({ type: TEX_BASE + 1 + i, preview: 'edit/texture_' + t.id + '.png', title_en: t.en, title_sc: t.sc, title_tc: t.tc })
+    }
+    const texGroup = hmUI.createWidget(hmUI.widget.WATCHFACE_EDIT_GROUP, {
+      edit_id: 104,
+      x: XE.x,
+      y: XE.y,
+      w: XE.w,
+      h: XE.h,
+      select_image: 'edit/texture_select.png',
+      un_select_image: 'edit/texture_unselect.png',
+      default_type: TEX_BASE,
+      optional_types: texTypes,
+      count: texTypes.length,
+      tips_BG: 'edit/tips.png',
+      tips_x: XE.tipsX,
+      tips_y: XE.tipsY,
+      tips_width: 110,
+      tips_margin: 8
+    })
+    const ti = texGroup.getProperty(hmUI.prop.CURRENT_TYPE) - TEX_BASE - 1
+    if (ti >= 0 && ti < CFG.textures.length) {
+      hmUI.createWidget(hmUI.widget.IMG, {
+        x: 0, y: 0, w: 466, h: 466, src: 'textures/' + CFG.textures[ti].id + '.png', show_level: NORMAL
+      })
+    }
 
     // ---- logo + brand name on/off (edit group 103)
     const LE = CFG.logoEdit
@@ -94,23 +133,32 @@ WatchFace({
       un_select_image: 'edit/logo_unselect.png',
       default_type: LOGO_ON,
       optional_types: [
-        { type: LOGO_ON, preview: 'edit/logo_on.png', title_en: 'Logo', title_sc: 'Logo', title_tc: 'Logo' },
-        { type: LOGO_OFF, preview: 'edit/logo_off.png', title_en: 'No logo', title_sc: 'No logo', title_tc: 'No logo' }
+        { type: LOGO_ON, preview: 'edit/logo_on.png', title_en: 'Logo + name', title_sc: '标志和名称', title_tc: '標誌和名稱' },
+        { type: LOGO_MARK, preview: 'edit/logo_mark.png', title_en: 'Logo only', title_sc: '仅标志', title_tc: '僅標誌' },
+        { type: LOGO_NAME, preview: 'edit/logo_name.png', title_en: 'Name only', title_sc: '仅名称', title_tc: '僅名稱' },
+        { type: LOGO_OFF, preview: 'edit/logo_off.png', title_en: 'None', title_sc: '不显示', title_tc: '不顯示' }
       ],
-      count: 2,
+      count: 4,
       tips_BG: 'edit/tips.png',
       tips_x: LE.tipsX,
       tips_y: LE.tipsY,
       tips_width: 110,
       tips_margin: 8
     })
-    if (logoGroup.getProperty(hmUI.prop.CURRENT_TYPE) != LOGO_OFF) {
-      hmUI.createWidget(hmUI.widget.IMG, { x: K.logo.x, y: K.logo.y, src: P + 'logo.png', show_level: NORMAL })
-      hmUI.createWidget(hmUI.widget.IMG, { x: KA.logo.x, y: KA.logo.y, src: PA + 'logo.png', show_level: AOD })
+    const logoMode = logoGroup.getProperty(hmUI.prop.CURRENT_TYPE)
+    if (logoMode != LOGO_OFF) {
+      const key = logoMode == LOGO_MARK ? 'logoMark' : logoMode == LOGO_NAME ? 'logoName' : 'logo'
+      const file = logoMode == LOGO_MARK ? 'logo_mark.png' : logoMode == LOGO_NAME ? 'logo_name.png' : 'logo.png'
+      hmUI.createWidget(hmUI.widget.IMG, { x: K[key].x, y: K[key].y, src: P + file, show_level: NORMAL })
     }
 
     // ---- optional date at 3 o'clock (edit group 101)
     const E = CFG.edit
+    const dateTypes = [{ type: DATE_ON, preview: 'edit/date_on.png' }]
+    if (CFG.weekday) {
+      dateTypes.push({ type: DATE_WEEK, preview: 'edit/date_week.png', title_en: 'Day + date', title_sc: '星期和日期', title_tc: '星期和日期' })
+    }
+    dateTypes.push({ type: DATE_OFF, preview: 'edit/date_off.png', title_en: 'No date', title_sc: '无日期', title_tc: '無日期' })
     const dateGroup = hmUI.createWidget(hmUI.widget.WATCHFACE_EDIT_GROUP, {
       edit_id: 101,
       x: E.x,
@@ -120,11 +168,8 @@ WatchFace({
       select_image: 'edit/date_select.png',
       un_select_image: 'edit/date_unselect.png',
       default_type: DATE_ON,
-      optional_types: [
-        { type: DATE_ON, preview: 'edit/date_on.png' },
-        { type: DATE_OFF, preview: 'edit/date_off.png', title_en: 'No date', title_sc: '无日期', title_tc: '無日期' }
-      ],
-      count: 2,
+      optional_types: dateTypes,
+      count: dateTypes.length,
       tips_BG: 'edit/tips.png',
       tips_x: E.tipsX,
       tips_y: E.tipsY,
@@ -133,8 +178,22 @@ WatchFace({
     })
     const dateMode = dateGroup.getProperty(hmUI.prop.CURRENT_TYPE)
 
+    const weekMode = dateMode == DATE_WEEK && K.week
+    if (K.idx15 && !weekMode) {
+      hmUI.createWidget(hmUI.widget.IMG, { x: K.idx15.x, y: K.idx15.y, src: P + 'idx15.png', show_level: NORMAL })
+    }
     if (dateMode == DATE_OFF) {
       hmUI.createWidget(hmUI.widget.IMG, { x: K.idx3.x, y: K.idx3.y, src: P + 'idx3.png', show_level: NORMAL })
+    } else if (weekMode) {
+      hmUI.createWidget(hmUI.widget.IMG, {
+        x: K.week.frameX, y: K.week.frameY, src: P + 'date/frame_week.png', show_level: NORMAL
+      })
+      const wk = []
+      for (let i = 0; i < 7; i++) wk.push(P + 'date/wk/' + i + '.png')
+      hmUI.createWidget(hmUI.widget.IMG_WEEK, {
+        x: K.week.x, y: K.week.y, week_en: wk, week_sc: wk, week_tc: wk, show_level: NORMAL
+      })
+      this.buildDate(K.date, NORMAL)
     } else {
       hmUI.createWidget(hmUI.widget.IMG, {
         x: K.date.frameX, y: K.date.frameY, src: P + 'date/frame.png', show_level: NORMAL
@@ -145,6 +204,20 @@ WatchFace({
     // ---- face-specific complications
     if (CFG.chrono) this.buildChrono(K.chrono, P, NORMAL)
 
+    // ---- hand shadows: the same hand silhouettes, blurred, rotating about a pivot moved down-right,
+    //      so the shadow falls the same way at every angle (light from the upper left)
+    if (K.shadows) {
+      const Sd = K.shadows
+      hmUI.createWidget(hmUI.widget.TIME_POINTER, {
+        hour_centerX: 233 + Sd.hour.dx, hour_centerY: 233 + Sd.hour.dy,
+        hour_posX: Sd.hour.posX, hour_posY: Sd.hour.posY, hour_path: P + 'shadows/hour.png',
+        minute_centerX: 233 + Sd.minute.dx, minute_centerY: 233 + Sd.minute.dy,
+        minute_posX: Sd.minute.posX, minute_posY: Sd.minute.posY, minute_path: P + 'shadows/minute.png',
+        second_centerX: 233 + Sd.second.dx, second_centerY: 233 + Sd.second.dy,
+        second_posX: Sd.second.posX, second_posY: Sd.second.posY, second_path: P + 'shadows/second.png',
+        show_level: NORMAL
+      })
+    }
     // ---- hands
     const Hh = K.hands
     hmUI.createWidget(hmUI.widget.TIME_POINTER, {
@@ -159,11 +232,18 @@ WatchFace({
     const Ha = KA.handsAod
     hmUI.createWidget(hmUI.widget.TIME_POINTER, {
       hour_centerX: 233, hour_centerY: 233, hour_posX: Ha.hour.posX, hour_posY: Ha.hour.posY,
-      hour_path: PA + 'hands/hour.png',
+      hour_path: PA + 'hands_aod/hour.png',
       minute_centerX: 233, minute_centerY: 233, minute_posX: Ha.minute.posX, minute_posY: Ha.minute.posY,
-      minute_path: PA + 'hands/minute.png',
+      minute_path: PA + 'hands_aod/minute.png',
       show_level: AOD
     })
+    // black disc over the pivot: the hub never moves, so keep those pixels off in always-on
+    hmUI.createWidget(hmUI.widget.IMG, { x: KA.aodCap.x, y: KA.aodCap.y, src: 'aod_cap.png', show_level: AOD })
+
+    // ---- crystal: a faint reflection above everything (normal mode only)
+    if (CFG.glare) {
+      hmUI.createWidget(hmUI.widget.IMG, { x: 0, y: 0, w: 466, h: 466, src: 'glare.png', show_level: NORMAL })
+    }
   },
 
   // Day of month drawn as live text in the bundled font (no pre-rendered digit images)
@@ -242,13 +322,29 @@ WatchFace({
       type: hmUI.data_type.STEP, align_h: hmUI.align.CENTER_H, h_space: 0, show_level: NORMAL
     })
 
+    let heartShadow = null
+    if (K.subShadow) {
+      const Z = K.subShadow
+      heartShadow = hmUI.createWidget(hmUI.widget.IMG, {
+        x: 0, y: 0, w: 466, h: 466,
+        pos_x: K.heart.x + Z.dx - Z.posX,
+        pos_y: K.heart.y + Z.dy - Z.posY,
+        center_x: K.heart.x + Z.dx,
+        center_y: K.heart.y + Z.dy,
+        src: P + 'sub/hand_shadow.png',
+        angle: 0,
+        show_level: NORMAL
+      })
+    }
     const heartHand = subHand(K.heart)
     hmUI.createWidget(hmUI.widget.IMG, { x: K.heart.capX, y: K.heart.capY, src: P + 'sub/cap.png', show_level: NORMAL })
 
     const heart = hmSensor.createSensor(hmSensor.id.HEART)
     const updateHeart = function () {
       const bpm = heart.last || 0
-      heartHand.setProperty(hmUI.prop.ANGLE, (clamp(bpm, 0, K.heart.max) / K.heart.max) * 360)
+      const a = (clamp(bpm, 0, K.heart.max) / K.heart.max) * 360
+      heartHand.setProperty(hmUI.prop.ANGLE, a)
+      if (heartShadow) heartShadow.setProperty(hmUI.prop.ANGLE, a)
     }
     hmUI.createWidget(hmUI.widget.WIDGET_DELEGATE, {
       resume_call: function () {

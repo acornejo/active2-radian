@@ -25,21 +25,26 @@ def inset(pts, d):
 
 
 # ---------------------------------------------------------------- baton (Speedmaster / Datejust)
-def baton(length, w0, w1, tip, tail=14, lume_from=None, frame=None, lume=None, faceted=False, hub_r=None):
-    """Straight tapering baton with a pointed tip and a lume channel."""
+def baton(length, w0, w1, tip, tail=14, lume_from=None, frame=None, lume=None, faceted=False, hub_r=None,
+          border=3.2):
+    """Straight tapering baton with a pointed tip and a lume channel set in a thick polished surround.
+    The surround is two-tone along its ridge (lit left half, shaded right half)."""
     frame = frame or T['hand_frame']
+    lit = T['hand_frame_lit']
     lume = lume or T['lume']
     pts = [(-w0 / 2, tail), (-w1 / 2, -(length - tip)), (0, -length), (w1 / 2, -(length - tip)), (w0 / 2, tail)]
     body = poly(pts, frame)
+    # lit half of the polished surround
+    body += poly([(-w0 / 2, tail), (-w1 / 2, -(length - tip)), (0, -length), (0, tail)], lit)
     if faceted:   # darker right half suggests a ridge catching light
         body += poly([(0, tail), (0, -length), (w1 / 2, -(length - tip)), (w0 / 2, tail)], T['hand_facet'])
     if lume_from is not None:
         lf = lume_from
-        lw0 = w0 - 4.4 - (w0 - w1) * (lf + tail) / (length + tail)
-        lw1 = w1 - 4.4
-        top = length - tip + 1
-        lp = [(-lw0 / 2, -lf), (-lw1 / 2, -top), (0, -(top + tip * 0.45)), (lw1 / 2, -top), (lw0 / 2, -lf)]
-        body += poly(lp, lume)
+        lw0 = w0 - 2 * border - (w0 - w1) * (lf + tail) / (length + tail)
+        lw1 = w1 - 2 * border
+        top = length - tip + border * 0.5
+        lp = [(-lw0 / 2, -lf), (-lw1 / 2, -top), (0, -(top + tip * 0.4)), (lw1 / 2, -top), (lw0 / 2, -lf)]
+        body += poly(lp, lume, stroke=T['hairline'], sw=0.9)
     body += hub(hub_r or max(w0 * 0.75, 6), frame)
     hw = max(w0, w1) / 2 + 1
     return Hand(body, max(hw, hub_r or 7) + 1, length, max(tail, hub_r or 7) + 1)
@@ -93,22 +98,27 @@ def mercedes(length, ring_at, ring_r, shaft_w=6.5, tip_w=10, frame=None, lume=No
     t0 = ring_at + R - 2
     tip = [(-tip_w / 2, -t0), (-tip_w / 2, -(length - 9)), (0, -length), (tip_w / 2, -(length - 9)), (tip_w / 2, -t0)]
     body += poly(tip, frame)
-    body += poly([(-tip_w / 2 + 2.2, -(t0 + 2)), (-tip_w / 2 + 2.2, -(length - 9)), (0, -(length - 4)),
-                  (tip_w / 2 - 2.2, -(length - 9)), (tip_w / 2 - 2.2, -(t0 + 2))], lume)
+    body += poly([(-tip_w / 2, -t0), (-tip_w / 2, -(length - 9)), (0, -length), (0, -t0)], T['hand_frame_lit'])
+    body += poly([(-tip_w / 2 + 3.2, -(t0 + 2)), (-tip_w / 2 + 3.2, -(length - 9)), (0, -(length - 5.5)),
+                  (tip_w / 2 - 3.2, -(length - 9)), (tip_w / 2 - 3.2, -(t0 + 2))], lume, stroke=T['hairline'], sw=0.9)
     # ring with lume and the three-spoke star
     cy = -ring_at
     body += f'<circle cx="0" cy="{f(cy)}" r="{f(R)}" fill="{frame}"/>'
-    body += f'<circle cx="0" cy="{f(cy)}" r="{f(R - 2.4)}" fill="{lume}"/>'
+    body += (f'<path d="M0,{f(cy - R)} A{f(R)},{f(R)} 0 0 0 0,{f(cy + R)} Z" fill="{T["hand_frame_lit"]}"/>')
+    body += (f'<circle cx="0" cy="{f(cy)}" r="{f(R - 3.4)}" fill="{lume}" stroke="{T["hairline"]}" '
+             f'stroke-width="0.9"/>')
     import math
     for a in (180, 60, -60):          # spokes: down to the shaft and two up-and-out
         x = (R - 1) * math.sin(math.radians(a))
         y = -(R - 1) * math.cos(math.radians(a))
         body += (f'<line x1="0" y1="{f(cy)}" x2="{f(x)}" y2="{f(cy + y)}" stroke="{frame}" '
-                 f'stroke-width="2.4" stroke-linecap="butt"/>')
-    body += f'<circle cx="0" cy="{f(cy)}" r="2.2" fill="{frame}"/>'
+                 f'stroke-width="3.2" stroke-linecap="butt"/>')
+    body += f'<circle cx="0" cy="{f(cy)}" r="2.8" fill="{frame}"/>'
     # lume on the shaft
-    body += poly([(-shaft_w / 2 + 1.8, -22), (-shaft_w / 2 + 1.8, -(ring_at - R + 1)),
-                  (shaft_w / 2 - 1.8, -(ring_at - R + 1)), (shaft_w / 2 - 1.8, -22)], lume) if ring_at - R > 30 else ''
+    body += poly([(-shaft_w / 2, 10), (-shaft_w / 2, -ring_at), (0, -ring_at), (0, 10)], T['hand_frame_lit'])
+    body += poly([(-shaft_w / 2 + 2.6, -22), (-shaft_w / 2 + 2.6, -(ring_at - R + 1)),
+                  (shaft_w / 2 - 2.6, -(ring_at - R + 1)), (shaft_w / 2 - 2.6, -22)], lume,
+                 stroke=T['hairline'], sw=0.8) if ring_at - R > 30 else ''
     body += hub(hub_r, frame)
     return Hand(body, max(R, tip_w / 2, hub_r) + 1, length, 11)
 
